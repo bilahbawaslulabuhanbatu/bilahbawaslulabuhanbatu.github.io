@@ -18,8 +18,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Periksa berkas website
         run: |
-          cat release/site.part-* > bilah-site.tar.gz
-          echo "d161aeacad4a0d86b141ba0243952dcc0cae4bd2c9084353eb66fd12041e7831  bilah-site.tar.gz" | sha256sum -c -
+          cp release/site-20261207.tar.gz bilah-site.tar.gz
+          echo "73501601480ce3fc9eaf5885c69a98c57251c96693b1d6ad468816613c1e7454  bilah-site.tar.gz" | sha256sum -c -
           mkdir -p website
           tar -xzf bilah-site.tar.gz -C website
           touch website/.nojekyll
