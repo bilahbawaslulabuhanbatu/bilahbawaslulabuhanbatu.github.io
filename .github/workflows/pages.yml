@@ -24,6 +24,37 @@ jobs:
           tar -xzf bilah-site.tar.gz -C website
           touch website/.nojekyll
           test -f website/chat/index.html
+      - name: Perbarui identitas layanan BILAH
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("website")
+          replacements = {
+              "PROTOTIPE PKP ": "BILAH ",
+              "Uji coba BILAH — informasi awal AI; tindak lanjut resmi oleh petugas": "Layanan informasi awal berbasis AI; tindak lanjut resmi oleh petugas",
+              "Pratinjau BILAH — chat publik masih simulasi; akses petugas menggunakan akun BILAH": "Layanan informasi awal berbasis AI; tindak lanjut resmi oleh petugas",
+          }
+          changed = 0
+          for path in root.rglob("*"):
+              if not path.is_file() or path.suffix not in {".html", ".txt", ".js"}:
+                  continue
+              original = path.read_text(encoding="utf-8")
+              updated = original
+              for old, new in replacements.items():
+                  updated = updated.replace(old, new)
+              if updated != original:
+                  path.write_text(updated, encoding="utf-8")
+                  changed += 1
+          expected = "BILAH <span>•</span> Layanan informasi awal berbasis AI; tindak lanjut resmi oleh petugas"
+          if expected not in (root / "admin/index.html").read_text(encoding="utf-8"):
+              raise SystemExit("Banner dashboard tidak sesuai; penerbitan dihentikan.")
+          for path in root.rglob("*"):
+              if path.is_file() and path.suffix in {".html", ".txt", ".js"}:
+                  text = path.read_text(encoding="utf-8")
+                  if any(old in text for old in replacements):
+                      raise SystemExit(f"Banner lama masih ditemukan: {path}")
+          print(f"Banner layanan diperbarui; {changed} berkas berubah.")
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
